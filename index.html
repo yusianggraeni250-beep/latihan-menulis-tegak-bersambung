@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Latihan Menulis</title>
+
+<!-- PDF.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+</script>
+
+<style>
+/* TEMA COKLAT-ORANGE YANG HANGAT */
+:root {
+    --primary-brown: #8B4513;
+    --light-brown: #D2691E;
+    --orange: #FF8C00;
+    --light-orange: #FFA500;
+    --cream: #FFF8DC;
+    --beige: #F5DEB3;
+    --chocolate: #D2691E;
+    --caramel: #A0522D;
+}
+
+body {
+    margin: 0;
+    font-family: "Comic Sans MS", "Chalkboard SE", sans-serif;
+    background: linear-gradient(135deg, #FFF8DC, #F5DEB3);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Elemen dekoratif lucu */
+.decorative-bear {
+    position: absolute;
+    font-size: 80px;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.bear-left { left: 20px; top: 120px; transform: rotate(-15deg); }
+.bear-right { right: 20px; top: 120px; transform: rotate(15deg); }
+
+.leaf-decoration {
+    position: absolute;
+    font-size: 40px;
+    color: #8B4513;
+    opacity: 0.3;
+    z-index: 1;
+    pointer-events: none;
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(10deg); }
+}
+
+/* Toolbar dengan tema coklat - DIKECILKAN */
+#toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+    background: linear-gradient(135deg, #D2691E, #8B4513);
+    border-bottom: 3px solid #A0522D;
+    z-index: 100;
+    align-items: center;
+    box-shadow: 0 3px 10px rgba(139, 69, 19, 0.3);
+    min-height: 50px;
+    box-sizing: border-box;
+}
+
+/* JUDUL DIHAPUS - .toolbar-title dihapus */
+
+/* Button yang lebih kecil */
+button, input[type="color"], input[type="range"] {
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 2px solid #A0522D;
+    background: #FFA500;
+    cursor: pointer;
+    font-family: "Comic Sans MS", sans-serif;
+    font-weight: bold;
+    color: #8B4513;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 5px rgba(139, 69, 19, 0.2);
+    font-size: 13px;
+    height: 36px;
+    box-sizing: border-box;
+}
+
+button:hover, input[type="color"]:hover, input[type="range"]:hover {
+    transform: translateY(-2px);
+    background: #FF8C00;
+    box-shadow: 0 4px 8px rgba(139, 69, 19, 0.3);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* Kanvas area */
+#canvasWrapper {
+    position: relative;
+    flex: 1;
+    overflow: auto;
+    background: #FFF8DC;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+#canvasContainer {
+    position: relative;
+    margin: auto;
+    border: 6px solid #8B4513;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(139, 69, 19, 0.4);
+    background: white;
+    padding: 8px;
+}
+
+#bgCanvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 12px;
+}
+
+#drawCanvas {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    pointer-events: auto;
+    border-radius: 12px;
+}
+
+/* Color picker yang lebih kecil */
+input[type="color"] {
+    width: 36px;
+    height: 36px;
+    border: 3px solid #A0522D;
+    border-radius: 50%;
+    padding: 0;
+    cursor: pointer;
+    background: #FFF8DC;
+    -webkit-appearance: none;
+    appearance: none;
+    box-shadow: 0 3px 8px rgba(139, 69, 19, 0.3);
+}
+
+input[type="color"]::-webkit-color-swatch {
+    border-radius: 50%;
+    border: 2px solid #8B4513;
+}
+
+input[type="color"]::-moz-color-swatch {
+    border-radius: 50%;
+    border: 2px solid #8B4513;
+}
+
+/* Slider yang lebih kecil */
+#sizePick {
+    width: 100px;
+    height: 16px;
+    background: #FFF8DC;
+    border-radius: 8px;
+    border: 2px solid #A0522D;
+}
+
+#sizePick::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #FF8C00;
+    border: 2px solid #8B4513;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(139, 69, 19, 0.3);
+}
+
+#sizePick::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #FF8C00;
+    border: 2px solid #8B4513;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(139, 69, 19, 0.3);
+}
+
+/* Display text yang lebih kecil */
+#zoomLevel, #brushSizeDisplay {
+    font-weight: bold;
+    color: #FFF8DC;
+    display: flex;
+    align-items: center;
+    padding: 5px 10px;
+    min-width: 50px;
+    background: #A0522D;
+    border-radius: 10px;
+    border: 1px solid #8B4513;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    font-size: 12px;
+}
+
+/* Tooltip */
+.tooltip {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip .tooltiptext {
+    visibility: hidden;
+    width: 120px;
+    background-color: #8B4513;
+    color: #FFF8DC;
+    text-align: center;
+    border-radius: 8px;
+    padding: 6px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -60px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 11px;
+    border: 1px solid #A0522D;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+.tooltip:hover .tooltiptext {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Progress container yang lebih kecil */
+#progressContainer {
+    background: linear-gradient(135deg, #FFA500, #FF8C00);
+    padding: 6px 12px;
+    border-radius: 15px;
+    margin-left: 10px;
+    border: 2px solid #8B4513;
+    box-shadow: 0 3px 8px rgba(139, 69, 19, 0.3);
+    font-size: 11px;
+}
+
+#progressBar {
+    width: 120px;
+    height: 18px;
+    background: #FFF8DC;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 5px;
+    border: 1px solid #A0522D;
+}
+
+#progressFill {
+    height: 100%;
+    background: linear-gradient(90deg, #FF8C00, #D2691E);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    width: 0%;
+    position: relative;
+    overflow: hidden;
+}
+
+#progressFill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(255, 255, 255, 0.3) 50%, 
+        transparent 100%);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+#progressText {
+    font-size: 10px;
+    color: #8B4513;
+    text-align: center;
+    margin-top: 3px;
+    font-weight: bold;
+}
+
+/* Emoji button khusus - DIKECILKAN */
+.emoji-button {
+    font-size: 18px;
+    padding: 6px;
+    min-width: 36px;
+    height: 36px;
+}
+
+/* Animal characters */
+.animal-character {
+    position: absolute;
+    font-size: 50px;
+    z-index: 10;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+
+.animal-character:hover {
+    transform: scale(1.15) rotate(8deg);
+}
+
+.fox { left: 30px; bottom: 30px; }
+.owl { right: 30px; bottom: 30px; }
+
+/* Message bubble */
+.message-bubble {
+    position: absolute;
+    background: #FFF8DC;
+    border: 2px solid #8B4513;
+    border-radius: 15px;
+    padding: 10px;
+    max-width: 160px;
+    box-shadow: 0 4px 12px rgba(139, 69, 19, 0.3);
+    z-index: 20;
+    display: none;
+    font-size: 12px;
+    color: #8B4513;
+    animation: popIn 0.4s ease-out;
+}
+
+@keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    80% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.message-bubble::after {
+    content: '';
+    position: absolute;
+    border-style: solid;
+    border-width: 8px;
+}
+
+.fox-message { left: 90px; bottom: 90px; }
+.fox-message::after {
+    left: 15px;
+    bottom: -16px;
+    border-color: #8B4513 transparent transparent transparent;
+}
+
+.owl-message { right: 90px; bottom: 90px; }
+.owl-message::after {
+    right: 15px;
+    bottom: -16px;
+    border-color: #8B4513 transparent transparent transparent;
+}
+
+/* Page number display yang lebih kecil */
+.page-display {
+    background: #FF8C00;
+    color: #8B4513;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 14px;
+    border: 2px solid #A0522D;
+    box-shadow: 0 3px 8px rgba(139, 69, 19, 0.3);
+}
+
+/* Fun cursor */
+#drawCanvas {
+    cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="%23FF8C00" stroke="%238B4513" stroke-width="2"/></svg>') 14 14, auto;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #toolbar {
+        gap: 4px;
+        padding: 6px;
+    }
+    
+    button {
+        padding: 4px 6px;
+        font-size: 11px;
+        height: 32px;
+        min-width: 32px;
+    }
+    
+    .emoji-button {
+        font-size: 16px;
+        padding: 4px;
+        min-width: 32px;
+        height: 32px;
+    }
+    
+    input[type="color"] {
+        width: 32px;
+        height: 32px;
+    }
+    
+    .decorative-bear, .animal-character {
+        display: none;
+    }
+    
+    #progressContainer {
+        padding: 4px 8px;
+        font-size: 10px;
+    }
+    
+    #progressBar {
+        width: 80px;
+    }
+    
+    .page-display {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- Elemen dekoratif -->
+<div class="decorative-bear bear-left">🐻</div>
+<div class="decorative-bear bear-right">🐻</div>
+
+<!-- Daun-daun dekoratif -->
+<div class="leaf-decoration" style="left: 10%; top: 15%;">🍂</div>
+<div class="leaf-decoration" style="left: 90%; top: 20%;">🍁</div>
+<div class="leaf-decoration" style="left: 15%; top: 85%;">🍃</div>
+<div class="leaf-decoration" style="left: 85%; top: 80%;">🌿</div>
+
+<!-- Karakter hewan -->
+<div class="animal-character fox" onclick="showFoxMessage()">🦊</div>
+<div class="animal-character owl" onclick="showOwlMessage()">🦉</div>
+
+<!-- Bubble pesan -->
+<div class="message-bubble fox-message" id="foxMessage">
+    Halo! Aku Rubi si Rubah 🦊<br>
+    Yuk belajar menulis!
+</div>
+<div class="message-bubble owl-message" id="owlMessage">
+    Hoi! Aku Olly si Burung Hantu 🦉<br>
+    Ayo berlatih bersama!
+</div>
+
+<!-- Toolbar - JUDUL DIHAPUS -->
+<div id="toolbar">
+    <!-- Hanya tombol-tombol kecil -->
+    <button onclick="mode='brush'" class="emoji-button" title="Kuas">🖌️</button>
+    <button onclick="mode='erase'" class="emoji-button" title="Hapus">🧽</button>
+    <input type="color" id="colorPick" value="#8B4513" title="Pilih Warna" />
+    
+    <div class="tooltip">
+        <input type="range" id="sizePick" min="1" max="30" value="4" step="0.5" />
+        <span class="tooltiptext">Ukuran Kuas: <span id="brushValue">4</span>px</span>
+    </div>
+    
+    <span id="brushSizeDisplay">4px</span>
+    
+    <button onclick="undo()" title="Batal">↩️</button>
+    <button onclick="redo()" title="Ulang">↪️</button>
+    <button onclick="clearDraw()" title="Bersihkan">✨</button>
+    
+    <div class="page-display">
+        <span id="currentPageDisplay">1</span>/<span id="totalPagesDisplay">?</span>
+    </div>
+    
+    <button onclick="prevPage()" title="Sebelumnya">⬅️</button>
+    <button onclick="nextPage()" title="Berikutnya">➡️</button>
+    
+    <button onclick="zoomIn()" title="Perbesar">🔍+</button>
+    <button onclick="zoomOut()" title="Perkecil">🔍-</button>
+    <span id="zoomLevel">100%</span>
+    
+    <div id="progressContainer">
+        <div>Progress: <span id="progressPercent">0%</span></div>
+        <div id="progressBar">
+            <div id="progressFill"></div>
+        </div>
+        <div id="progressText">Halaman 1/?</div>
+    </div>
+    
+    <button onclick="showConfetti()" title="Rayakan!" style="background: #FFD700; border-color: #FF8C00;">🎉</button>
+</div>
+
+<!-- Canvas Area -->
+<div id="canvasWrapper">
+    <div id="canvasContainer">
+        <canvas id="bgCanvas"></canvas>
+        <canvas id="drawCanvas"></canvas>
+    </div>
+</div>
+
+<script>
+// =============== VARIABEL GLOBAL ===============
+let bgCanvas = document.getElementById("bgCanvas");
+let drawCanvas = document.getElementById("drawCanvas");
+let canvasContainer = document.getElementById("canvasContainer");
+let bgCtx = bgCanvas.getContext("2d");
+let ctx = drawCanvas.getContext("2d");
+let drawHistoryPerPage = {};
+let originalCanvasData = {};
+
+let pdfDoc = null;
+let currentPage = 1;
+let mode = "brush";
+let zoomLevel = 1.0;
+let originalPdfSize = { width: 0, height: 0 };
+let currentBrushSize = 4;
+let totalPages = 0;
+
+// =============== FUNGSI INISIALISASI ===============
+async function loadDefaultPDF() {
+    try {
+        pdfDoc = await pdfjsLib.getDocument("ayo-belajar-tegak-bersambung.pdf").promise;
+        currentPage = 1;
+        totalPages = pdfDoc.numPages;
+        document.getElementById('totalPagesDisplay').textContent = totalPages;
+        await renderPDFPage();
+        updateProgress();
+        showWelcomeMessage();
+    } catch (error) {
+        console.error("Error loading PDF:", error);
+        createDefaultBackground();
+    }
+}
+
+function createDefaultBackground() {
+    const dpr = window.devicePixelRatio || 1;
+    
+    originalPdfSize.width = 794;
+    originalPdfSize.height = 1123;
+    
+    updateCanvasSizes();
+    
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bgCtx.fillStyle = "#FFF8DC";
+    bgCtx.fillRect(0, 0, originalPdfSize.width * zoomLevel, originalPdfSize.height * zoomLevel);
+    
+    // Tambahkan garis panduan dengan warna coklat
+    bgCtx.strokeStyle = "#D2691E";
+    bgCtx.lineWidth = 1;
+    for (let i = 100; i < originalPdfSize.width; i += 100) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(i * zoomLevel, 0);
+        bgCtx.lineTo(i * zoomLevel, originalPdfSize.height * zoomLevel);
+        bgCtx.stroke();
+    }
+    
+    updateDrawCanvas();
+}
+
+// =============== RENDER PDF ===============
+async function renderPDFPage() {
+    if (!pdfDoc) return;
+
+    const page = await pdfDoc.getPage(currentPage);
+    const dpr = window.devicePixelRatio || 1;
+    
+    const unscaledViewport = page.getViewport({ scale: 1 });
+    originalPdfSize.width = unscaledViewport.width;
+    originalPdfSize.height = unscaledViewport.height;
+    
+    saveCurrentCanvasState();
+    updateCanvasSizes();
+    
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    
+    const viewport = page.getViewport({ scale: zoomLevel });
+    await page.render({
+        canvasContext: bgCtx,
+        viewport: viewport
+    }).promise;
+    
+    updateDrawCanvas();
+    restoreCurrentCanvasState();
+    updateZoomDisplay();
+    updateBrushSizeDisplay();
+    updateProgress();
+    updatePageDisplay();
+}
+
+function saveCurrentCanvasState() {
+    if (drawCanvas.width > 0 && drawCanvas.height > 0) {
+        const pageKey = `page_${currentPage}_zoom_${zoomLevel.toFixed(2)}`;
+        originalCanvasData[pageKey] = {
+            data: drawCanvas.toDataURL(),
+            width: drawCanvas.width,
+            height: drawCanvas.height
+        };
+    }
+}
+
+function restoreCurrentCanvasState() {
+    const baseKey = `page_${currentPage}`;
+    
+    let bestMatch = null;
+    let bestZoomDiff = Infinity;
+    
+    for (const key in originalCanvasData) {
+        if (key.startsWith(baseKey)) {
+            const zoomStr = key.split('_').pop();
+            const savedZoom = parseFloat(zoomStr);
+            const zoomDiff = Math.abs(savedZoom - zoomLevel);
+            
+            if (zoomDiff < bestZoomDiff) {
+                bestZoomDiff = zoomDiff;
+                bestMatch = originalCanvasData[key];
+            }
+        }
+    }
+    
+    if (bestMatch) {
+        const img = new Image();
+        img.onload = () => {
+            ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+            ctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+            loadCurrentPageDrawing();
+        };
+        img.src = bestMatch.data;
+    } else {
+        loadCurrentPageDrawing();
+    }
+}
+
+function updateCanvasSizes() {
+    const dpr = window.devicePixelRatio || 1;
+    
+    const canvasWidth = originalPdfSize.width * zoomLevel;
+    const canvasHeight = originalPdfSize.height * zoomLevel;
+    
+    bgCanvas.width = canvasWidth * dpr;
+    bgCanvas.height = canvasHeight * dpr;
+    
+    bgCanvas.style.width = canvasWidth + 'px';
+    bgCanvas.style.height = canvasHeight + 'px';
+    
+    canvasContainer.style.width = (canvasWidth + 16) + 'px';
+    canvasContainer.style.height = (canvasHeight + 16) + 'px';
+}
+
+function updateDrawCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    
+    drawCanvas.width = bgCanvas.width;
+    drawCanvas.height = bgCanvas.height;
+    
+    drawCanvas.style.width = bgCanvas.style.width;
+    drawCanvas.style.height = bgCanvas.style.height;
+    
+    drawCanvas.style.position = 'absolute';
+    drawCanvas.style.top = '8px';
+    drawCanvas.style.left = '8px';
+    
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+}
+
+// =============== ZOOM FUNCTIONS ===============
+function zoomIn() {
+    zoomLevel = Math.min(zoomLevel + 0.25, 5.0);
+    renderPDFPage();
+}
+
+function zoomOut() {
+    zoomLevel = Math.max(zoomLevel - 0.25, 0.25);
+    renderPDFPage();
+}
+
+function updateZoomDisplay() {
+    document.getElementById('zoomLevel').textContent = Math.round(zoomLevel * 100) + '%';
+}
+
+// =============== NAVIGASI ===============
+function nextPage() {
+    if (pdfDoc && currentPage < pdfDoc.numPages) {
+        saveCurrentPageDrawing();
+        currentPage++;
+        renderPDFPage();
+        showPageChangeMessage();
+    }
+}
+
+function prevPage() {
+    if (pdfDoc && currentPage > 1) {
+        saveCurrentPageDrawing();
+        currentPage--;
+        renderPDFPage();
+        showPageChangeMessage();
+    }
+}
+
+function saveCurrentPageDrawing() {
+    drawHistoryPerPage[currentPage] = drawCanvas.toDataURL();
+}
+
+function loadCurrentPageDrawing() {
+    const imgData = drawHistoryPerPage[currentPage];
+    if (!imgData) {
+        ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        return;
+    }
+    const img = new Image();
+    img.onload = () => {
+        ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        ctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+    };
+    img.src = imgData;
+}
+
+// =============== DRAWING FUNCTIONS ===============
+let drawing = false;
+let history = [];
+let redoList = [];
+let lastX = 0;
+let lastY = 0;
+
+drawCanvas.addEventListener("pointerdown", (e) => {
+    const rect = drawCanvas.getBoundingClientRect();
+    const scaleX = drawCanvas.width / rect.width;
+    const scaleY = drawCanvas.height / rect.height;
+    
+    drawing = true;
+    lastX = (e.clientX - rect.left) * scaleX;
+    lastY = (e.clientY - rect.top) * scaleY;
+    
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    drawPoint(lastX, lastY);
+});
+
+drawCanvas.addEventListener("pointermove", (e) => {
+    if (!drawing) return;
+    
+    const rect = drawCanvas.getBoundingClientRect();
+    const scaleX = drawCanvas.width / rect.width;
+    const scaleY = drawCanvas.height / rect.height;
+    
+    const currentX = (e.clientX - rect.left) * scaleX;
+    const currentY = (e.clientY - rect.top) * scaleY;
+    
+    drawLine(lastX, lastY, currentX, currentY);
+    lastX = currentX;
+    lastY = currentY;
+});
+
+drawCanvas.addEventListener("pointerup", () => {
+    if (!drawing) return;
+    drawing = false;
+    ctx.closePath();
+    saveHistory();
+    saveCurrentPageDrawing();
+    showEncouragement();
+});
+
+drawCanvas.addEventListener("pointerleave", () => {
+    if (drawing) {
+        drawing = false;
+        ctx.closePath();
+        saveHistory();
+        saveCurrentPageDrawing();
+    }
+});
+
+function drawPoint(x, y) {
+    const brushSize = getCurrentBrushSize();
+    
+    ctx.lineWidth = brushSize;
+    ctx.strokeStyle = mode === "erase" ? "#FFF8DC" : document.getElementById("colorPick").value;
+    
+    if (mode === "erase") {
+        ctx.globalCompositeOperation = "destination-out";
+    } else {
+        ctx.globalCompositeOperation = "source-over";
+    }
+    
+    ctx.beginPath();
+    ctx.arc(x, y, brushSize / 2, 0, Math.PI * 2);
+    if (mode === "erase") {
+        ctx.fill();
+    } else {
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.fill();
+    }
+}
+
+function drawLine(x1, y1, x2, y2) {
+    const brushSize = getCurrentBrushSize();
+    
+    ctx.lineWidth = brushSize;
+    ctx.strokeStyle = mode === "erase" ? "#FFF8DC" : document.getElementById("colorPick").value;
+    
+    if (mode === "erase") {
+        ctx.globalCompositeOperation = "destination-out";
+    } else {
+        ctx.globalCompositeOperation = "source-over";
+    }
+    
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+}
+
+function getCurrentBrushSize() {
+    const baseSize = parseFloat(document.getElementById("sizePick").value);
+    currentBrushSize = baseSize;
+    return baseSize * Math.sqrt(zoomLevel);
+}
+
+function updateBrushSizeDisplay() {
+    const baseSize = parseFloat(document.getElementById("sizePick").value);
+    const actualSize = getCurrentBrushSize();
+    
+    document.getElementById('brushValue').textContent = baseSize.toFixed(1);
+    document.getElementById('brushSizeDisplay').textContent = `${actualSize.toFixed(1)}px`;
+    
+    document.getElementById('sizePick').title = 
+        `Ukuran dasar: ${baseSize.toFixed(1)}px\nAktual dengan zoom: ${actualSize.toFixed(1)}px`;
+}
+
+function saveHistory() {
+    history.push(drawCanvas.toDataURL());
+    redoList = [];
+}
+
+function undo() {
+    if (history.length === 0) return;
+    redoList.push(history.pop());
+    if (history.length === 0) {
+        ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    } else {
+        restoreFrom(history[history.length - 1]);
+    }
+    saveCurrentPageDrawing();
+}
+
+function redo() {
+    if (redoList.length === 0) return;
+    const img = redoList.pop();
+    history.push(img);
+    restoreFrom(img);
+    saveCurrentPageDrawing();
+}
+
+function restoreFrom(url) {
+    const img = new Image();
+    img.onload = () => {
+        ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        ctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+    };
+    img.src = url;
+}
+
+function clearDraw() {
+    ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    saveHistory();
+    saveCurrentPageDrawing();
+    showClearMessage();
+}
+
+// =============== FUNGSI ELEMEN LUCU ===============
+function showFoxMessage() {
+    const message = document.getElementById('foxMessage');
+    message.style.display = 'block';
+    setTimeout(() => {
+        message.style.display = 'none';
+    }, 2500);
+}
+
+function showOwlMessage() {
+    const message = document.getElementById('owlMessage');
+    message.style.display = 'block';
+    setTimeout(() => {
+        message.style.display = 'none';
+    }, 2500);
+}
+
+function showWelcomeMessage() {
+    setTimeout(() => {
+        showFoxMessage();
+        setTimeout(() => {
+            showOwlMessage();
+        }, 3000);
+    }, 800);
+}
+
+function showPageChangeMessage() {
+    const messages = [
+        "Halaman baru! 🎉",
+        "Lanjut lagi! 🚀",
+        "Halaman berikutnya! 🌟",
+        "Semangat! 💪"
+    ];
+    const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+    showTemporaryMessage(randomMessage);
+}
+
+function showEncouragement() {
+    const encouragements = [
+        "Bagus! ✨",
+        "Hebat! 👍",
+        "Luar biasa! 🌟",
+        "Keren! 🎨"
+    ];
+    if (Math.random() > 0.7) {
+        const randomEnc = encouragements[Math.floor(Math.random() * encouragements.length)];
+        showTemporaryMessage(randomEnc);
+    }
+}
+
+function showClearMessage() {
+    showTemporaryMessage("Bersih! 🧹✨");
+}
+
+function showTemporaryMessage(text) {
+    const messageDiv = document.createElement('div');
+    messageDiv.textContent = text;
+    messageDiv.style.position = 'fixed';
+    messageDiv.style.top = '50%';
+    messageDiv.style.left = '50%';
+    messageDiv.style.transform = 'translate(-50%, -50%)';
+    messageDiv.style.background = 'linear-gradient(135deg, #FF8C00, #D2691E)';
+    messageDiv.style.color = '#FFF8DC';
+    messageDiv.style.padding = '10px 20px';
+    messageDiv.style.borderRadius = '15px';
+    messageDiv.style.border = '2px solid #8B4513';
+    messageDiv.style.fontSize = '16px';
+    messageDiv.style.fontWeight = 'bold';
+    messageDiv.style.zIndex = '1000';
+    messageDiv.style.boxShadow = '0 8px 20px rgba(139, 69, 19, 0.5)';
+    messageDiv.style.animation = 'popIn 0.4s ease-out';
+    
+    document.body.appendChild(messageDiv);
+    
+    setTimeout(() => {
+        messageDiv.style.opacity = '0';
+        messageDiv.style.transform = 'translate(-50%, -50%) scale(0.8)';
+        messageDiv.style.transition = 'all 0.4s ease';
+        setTimeout(() => {
+            if (messageDiv.parentNode) {
+                messageDiv.parentNode.removeChild(messageDiv);
+            }
+        }, 400);
+    }, 1200);
+}
+
+function showConfetti() {
+    const confettiCount = 40;
+    
+    for (let i = 0; i < confettiCount; i++) {
+        const confetti = document.createElement('div');
+        confetti.innerHTML = ['🍂', '🍁', '✨', '🌟', '🎉'][Math.floor(Math.random() * 5)];
+        confetti.style.position = 'fixed';
+        confetti.style.fontSize = '20px';
+        confetti.style.zIndex = '1000';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.top = '-40px';
+        confetti.style.animation = `fall ${1 + Math.random() * 2}s linear forwards`;
+        
+        document.body.appendChild(confetti);
+        
+        setTimeout(() => {
+            if (confetti.parentNode) {
+                confetti.parentNode.removeChild(confetti);
+            }
+        }, 2500);
+    }
+    
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(${360 * Math.random()}deg);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+// =============== UPDATE FUNCTIONS ===============
+function updateProgress() {
+    if (totalPages === 0) return;
+    const progress = (currentPage / totalPages) * 100;
+    document.getElementById('progressFill').style.width = `${progress}%`;
+    document.getElementById('progressPercent').textContent = `${Math.round(progress)}%`;
+    document.getElementById('progressText').textContent = `Halaman ${currentPage}/${totalPages}`;
+}
+
+function updatePageDisplay() {
+    document.getElementById('currentPageDisplay').textContent = currentPage;
+}
+
+// =============== EVENT LISTENERS ===============
+document.getElementById('canvasWrapper').addEventListener('wheel', function(e) {
+    if (e.ctrlKey) {
+        e.preventDefault();
+        if (e.deltaY < 0) {
+            zoomIn();
+        } else {
+            zoomOut();
+        }
+    }
+}, { passive: false });
+
+const sizePick = document.getElementById('sizePick');
+sizePick.addEventListener('input', function() {
+    updateBrushSizeDisplay();
+    document.getElementById('brushValue').textContent = this.value;
+});
+
+// Initialize
+loadDefaultPDF();
+updateZoomDisplay();
+updateBrushSizeDisplay();
+
+// Hotkey untuk navigasi
+document.addEventListener('keydown', function(e) {
+    switch(e.key) {
+        case 'ArrowRight':
+        case 'd':
+            e.preventDefault();
+            nextPage();
+            break;
+        case 'ArrowLeft':
+        case 'a':
+            e.preventDefault();
+            prevPage();
+            break;
+        case '+':
+        case '=':
+            e.preventDefault();
+            zoomIn();
+            break;
+        case '-':
+        case '_':
+            e.preventDefault();
+            zoomOut();
+            break;
+        case 'z':
+            if (e.ctrlKey) {
+                e.preventDefault();
+                undo();
+            }
+            break;
+        case 'y':
+            if (e.ctrlKey) {
+                e.preventDefault();
+                redo();
+            }
+            break;
+        case ' ':
+            e.preventDefault();
+            clearDraw();
+            break;
+    }
+});
+
+// Auto-hide animal characters on mobile
+if (window.innerWidth <= 768) {
+    document.querySelectorAll('.animal-character').forEach(el => {
+        el.style.display = 'none';
+    });
+}
+
+// Resize handler
+window.addEventListener('resize', () => {
+    renderPDFPage();
+});
+</script>
+</body>
+</html>
